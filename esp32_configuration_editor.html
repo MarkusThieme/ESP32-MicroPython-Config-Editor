@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32 configuration editor</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg stroke='%23000000' stroke-width='4' stroke-linecap='round'%3E%3Cline x1='22' y1='9' x2='22' y2='16'/%3E%3Cline x1='32' y1='9' x2='32' y2='16'/%3E%3Cline x1='42' y1='9' x2='42' y2='16'/%3E%3Cline x1='22' y1='48' x2='22' y2='55'/%3E%3Cline x1='32' y1='48' x2='32' y2='55'/%3E%3Cline x1='42' y1='48' x2='42' y2='55'/%3E%3Cline x1='9' y1='22' x2='16' y2='22'/%3E%3Cline x1='9' y1='32' x2='16' y2='32'/%3E%3Cline x1='9' y1='42' x2='16' y2='42'/%3E%3Cline x1='48' y1='22' x2='55' y2='22'/%3E%3Cline x1='48' y1='32' x2='55' y2='32'/%3E%3Cline x1='48' y1='42' x2='55' y2='42'/%3E%3C/g%3E%3Crect x='16' y='16' width='32' height='32' rx='4' fill='none' stroke='%23000000' stroke-width='3.5'/%3E%3Crect x='24' y='24' width='16' height='16' rx='2' fill='%23000000'/%3E%3Ccircle cx='20.5' cy='20.5' r='1.5' fill='%23000000'/%3E%3C/svg%3E">
+    <style>
+        /* ==========================================================================
+           Zero-Dependency White Theme & Responsive Layout Styles
+           ========================================================================== */
+        :root {
+            --bg-page: #ffffff;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f8fafc;
+            --border-color: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text-primary: #111827;
+            --text-secondary: #4b5563;
+            --text-muted: #6b7280;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --accent-focus: rgba(37, 99, 235, 0.18);
+            --success-bg: #f0fdf4;
+            --success-border: #bbf7d0;
+            --success-text: #166534;
+            --warning-bg: #fffbeb;
+            --warning-border: #fde68a;
+            --warning-text: #92400e;
+            --error-bg: #fef2f2;
+            --error-border: #fecaca;
+            --error-text: #991b1b;
+            --info-bg: #f8fafc;
+            --info-border: #cbd5e1;
+            --info-text: #1e293b;
+            --radius-sm: 8px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 6px 18px rgba(15, 23, 42, 0.04);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .page-wrapper {
+            min-height: 100vh;
+            width: 100%;
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 36px 20px 64px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Page Header */
+        .page-header {
+            margin-bottom: 24px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .page-header h1 {
+            margin: 0;
+            font-size: 1.65rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .connection-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-subtle);
+            color: var(--text-secondary);
+        }
+
+        .connection-badge.is-connected {
+            background-color: var(--success-bg);
+            border-color: var(--success-border);
+            color: var(--success-text);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #94a3b8;
+        }
+
+        .connection-badge.is-connected .status-dot {
+            background-color: #16a34a;
+        }
+
+        /* Main Surface Card */
+        .card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            padding: 28px;
+        }
+
+        /* Notification / Feedback Banners */
+        .banner {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--info-border);
+            background-color: var(--info-bg);
+            color: var(--info-text);
+            font-size: 0.9375rem;
+            margin-bottom: 20px;
+        }
+
+        .banner svg {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            margin-top: 2px;
+        }
+
+        .banner.banner-success {
+            background-color: var(--success-bg);
+            border-color: var(--success-border);
+            color: var(--success-text);
+        }
+
+        .banner.banner-warning {
+            background-color: var(--warning-bg);
+            border-color: var(--warning-border);
+            color: var(--warning-text);
+        }
+
+        .banner.banner-error {
+            background-color: var(--error-bg);
+            border-color: var(--error-border);
+            color: var(--error-text);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Initial Disconnected View */
+        .connect-panel {
+            text-align: center;
+            padding: 18px 8px;
+        }
+
+        .usb-illustration {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+        }
+
+        .connect-title {
+            margin: 0 0 8px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .connect-instructions {
+            margin: 0 auto 24px;
+            max-width: 460px;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Loading / Progress State */
+        .loading-panel {
+            text-align: center;
+            padding: 36px 16px;
+        }
+
+        .spinner {
+            width: 38px;
+            height: 38px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--accent);
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-title {
+            margin: 0 0 6px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .loading-subtitle {
+            margin: 0;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Configuration Editor View */
+        .schema-intro {
+            margin-bottom: 24px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .schema-title {
+            margin: 0 0 6px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .schema-description {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 0.975rem;
+            line-height: 1.55;
+        }
+
+        .fields-container {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .field-label {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+
+        .field-description {
+            margin: 0 0 8px;
+            font-size: 0.885rem;
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 0.96875rem;
+            font-family: inherit;
+            color: var(--text-primary);
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        select.form-control {
+            padding-right: 38px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234b5563' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px 16px;
+            cursor: pointer;
+        }
+
+        .form-control:hover:not(:disabled) {
+            border-color: #94a3b8;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-focus);
+        }
+
+        .form-control.is-invalid {
+            border-color: #dc2626;
+        }
+
+        .form-control.is-invalid:focus {
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
+        }
+
+        .form-control:disabled {
+            background-color: var(--bg-subtle);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        .field-error {
+            margin-top: 6px;
+            font-size: 0.84rem;
+            color: #b91c1c;
+            font-weight: 500;
+        }
+
+        /* Buttons & Editor Actions */
+        .editor-actions {
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding: 10px 22px;
+            font-family: inherit;
+            font-size: 0.96875rem;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+            user-select: none;
+        }
+
+        .btn:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px var(--accent-focus);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background-color: #ffffff;
+            border-color: var(--border-strong);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: var(--bg-subtle);
+            border-color: #94a3b8;
+        }
+
+        @media (max-width: 520px) {
+            .page-wrapper {
+                padding: 22px 14px 44px;
+            }
+
+            .card {
+                padding: 20px 16px;
+            }
+
+            .page-header h1 {
+                font-size: 1.38rem;
+            }
+
+            .editor-actions {
+                flex-direction: column-reverse;
+                align-items: stretch;
+            }
+
+            .editor-actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        <!-- Required Top Page Heading -->
+        <header class="page-header">
+            <h1>ESP32 configuration editor</h1>
+            <div id="connectionBadge" class="connection-badge" aria-live="polite">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="connectionBadgeText">Not connected</span>
+            </div>
+        </header>
+
+        <!-- Global Feedback Banner (Errors, Save Confirmation, Browser Notice) -->
+        <div id="globalBanner" class="banner hidden" role="status" aria-live="polite">
+            <span id="globalBannerIcon" aria-hidden="true"></span>
+            <div id="globalBannerMessage"></div>
+        </div>
+
+        <main class="card">
+            <!-- VIEW 1: Initial Disconnected State -->
+            <section id="connectView" class="connect-panel">
+                <div class="usb-illustration" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2v15"></path>
+                        <polyline points="8 6 12 2 16 6"></polyline>
+                        <circle cx="12" cy="19" r="2.5"></circle>
+                        <path d="M12 14l-5-3v-3"></path>
+                        <circle cx="7" cy="6.5" r="1.5"></circle>
+                        <path d="M12 12l5-2.5V7"></path>
+                        <rect x="15.5" y="4" width="3" height="3" rx="0.5"></rect>
+                    </svg>
+                </div>
+                <h2 class="connect-title">Connect your ESP32 device</h2>
+                <p class="connect-instructions">
+                    Plug your ESP32 board into this computer using a USB cable, then click the button below and choose your device from the list.
+                </p>
+                <button type="button" id="connectBtn" class="btn btn-primary">Connect ESP32</button>
+            </section>
+
+            <!-- VIEW 2: Progress / Busy State (Connecting, Reading, Saving) -->
+            <section id="loadingView" class="loading-panel hidden" aria-live="polite">
+                <div class="spinner" aria-hidden="true"></div>
+                <p id="loadingTitle" class="loading-title">Connecting to ESP32...</p>
+                <p id="loadingSubtitle" class="loading-subtitle">Please keep the USB cable plugged in.</p>
+            </section>
+
+            <!-- VIEW 3: Schema-Driven Configuration Editor State -->
+            <section id="editorView" class="hidden">
+                <div id="schemaIntro" class="schema-intro">
+                    <h2 id="schemaTitle" class="schema-title hidden"></h2>
+                    <p id="schemaDescription" class="schema-description"></p>
+                </div>
+
+                <div id="editorNotice" class="banner banner-info hidden" role="status">
+                    <span aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                        </svg>
+                    </span>
+                    <div id="editorNoticeText"></div>
+                </div>
+
+                <form id="configForm" novalidate>
+                    <div id="fieldsContainer" class="fields-container"></div>
+
+                    <div class="editor-actions">
+                        <button type="button" id="cancelBtn" class="btn btn-secondary">Cancel</button>
+                        <button type="submit" id="saveBtn" class="btn btn-primary">Save</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            /* ======================================================================
+               SVG Icons for Calm, Accessible Status Banners
+               ====================================================================== */
+            const BANNER_ICONS = {
+                success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>',
+                warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>',
+                error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>',
+                info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>'
+            };
+
+            /* ======================================================================
+               DOM Element References
+               ====================================================================== */
+            const dom = {
+                connectionBadge: document.getElementById("connectionBadge"),
+                connectionBadgeText: document.getElementById("connectionBadgeText"),
+                globalBanner: document.getElementById("globalBanner"),
+                globalBannerIcon: document.getElementById("globalBannerIcon"),
+                globalBannerMessage: document.getElementById("globalBannerMessage"),
+                connectView: document.getElementById("connectView"),
+                connectBtn: document.getElementById("connectBtn"),
+                loadingView: document.getElementById("loadingView"),
+                loadingTitle: document.getElementById("loadingTitle"),
+                loadingSubtitle: document.getElementById("loadingSubtitle"),
+                editorView: document.getElementById("editorView"),
+                schemaIntro: document.getElementById("schemaIntro"),
+                schemaTitle: document.getElementById("schemaTitle"),
+                schemaDescription: document.getElementById("schemaDescription"),
+                editorNotice: document.getElementById("editorNotice"),
+                editorNoticeText: document.getElementById("editorNoticeText"),
+                configForm: document.getElementById("configForm"),
+                fieldsContainer: document.getElementById("fieldsContainer"),
+                saveBtn: document.getElementById("saveBtn"),
+                cancelBtn: document.getElementById("cancelBtn")
+            };
+
+            /* ======================================================================
+               Utility Helpers (Timing, UTF-8 / Base64 Encoding & Decoding)
+               ====================================================================== */
+            const textEncoder = new TextEncoder();
+            const textDecoder = new TextDecoder("utf-8");
+            const latin1Decoder = new TextDecoder("iso-8859-1");
+
+            function sleep(ms) {
+                return new Promise(function (resolve) {
+                    setTimeout(resolve, ms);
+                });
+            }
+
+            /**
+             * Encodes a Uint8Array slice into a Base64 ASCII string.
+             */
+            function bytesToBase64(bytes) {
+                let binary = "";
+                for (let i = 0; i < bytes.length; i++) {
+                    binary += String.fromCharCode(bytes[i]);
+                }
+                return btoa(binary);
+            }
+
+            /**
+             * Decodes a Base64 string (ignoring whitespace/newlines) into a Uint8Array.
+             */
+            function base64ToBytes(b64String) {
+                const cleaned = b64String.replace(/\s+/g, "");
+                if (!cleaned) {
+                    return new Uint8Array(0);
+                }
+                const binary = atob(cleaned);
+                const out = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) {
+                    out[i] = binary.charCodeAt(i);
+                }
+                return out;
+            }
+
+            /**
+             * Concatenates two Uint8Arrays into a single Uint8Array.
+             */
+            function concatBytes(a, b) {
+                if (a.length === 0) return b;
+                if (b.length === 0) return a;
+                const combined = new Uint8Array(a.length + b.length);
+                combined.set(a, 0);
+                combined.set(b, a.length);
+                return combined;
+            }
+
+            /* ======================================================================
+               MicroPython Web Serial Client
+               Handles buffered RX reading, Ctrl-C program stop, Raw REPL sync,
+               chunked UART TX, Base64 file reading/writing, and soft reboot.
+               ====================================================================== */
+            class MicroPythonSerialClient {
+                constructor(onUnexpectedDisconnect) {
+                    this.port = null;
+                    this.reader = null;
+                    this.writer = null;
+                    this.readLoopPromise = null;
+                    this.rxBuffer = new Uint8Array(0);
+                    this.waiters = new Set();
+                    this.isClosingIntentionally = false;
+                    this.streamClosed = false;
+                    this.onUnexpectedDisconnect = onUnexpectedDisconnect;
+                }
+
+                get isConnected() {
+                    return this.port !== null && !this.streamClosed;
+                }
+
+                /**
+                 * Opens the selected Web Serial port at 115200 baud and starts the RX pump.
+                 */
+                async openPort(port) {
+                    this.port = port;
+                    this.isClosingIntentionally = false;
+                    this.streamClosed = false;
+                    this.rxBuffer = new Uint8Array(0);
+
+                    await this.port.open({ baudRate: 115200 });
+                    this.writer = this.port.writable.getWriter();
+                    this.reader = this.port.readable.getReader();
+                    this.readLoopPromise = this._runReadLoop();
+                }
+
+                /**
+                 * Dedicated single-reader pump loop so timeouts never leave orphaned reads.
+                 */
+                async _runReadLoop() {
+                    try {
+                        while (true) {
+                            const { value, done } = await this.reader.read();
+                            if (done) {
+                                break;
+                            }
+                            if (value && value.length > 0) {
+                                this.rxBuffer = concatBytes(this.rxBuffer, value);
+                                this._notifyWaiters();
+                            }
+                        }
+                    } catch (_) {
+                        // Stream errors occur when USB is unplugged mid-session
+                    } finally {
+                        this.streamClosed = true;
+                        this._notifyWaiters();
+                        if (!this.isClosingIntentionally && typeof this.onUnexpectedDisconnect === "function") {
+                            this.onUnexpectedDisconnect();
+                        }
+                    }
+                }
+
+                _notifyWaiters() {
+                    for (const notify of Array.from(this.waiters)) {
+                        notify();
+                    }
+                }
+
+                clearRxBuffer() {
+                    this.rxBuffer = new Uint8Array(0);
+                }
+
+                /**
+                 * Waits until predicate(rxBuffer) returns a truthy result or timeoutMs expires.
+                 */
+                waitForRx(predicate, timeoutMs) {
+                    return new Promise((resolve, reject) => {
+                        const immediate = predicate(this.rxBuffer);
+                        if (immediate) {
+                            resolve(immediate);
+                            return;
+                        }
+                        if (this.streamClosed) {
+                            reject(new Error("USB connection closed unexpectedly."));
+                            return;
+                        }
+
+                        let timerId = null;
+                        const check = () => {
+                            const matched = predicate(this.rxBuffer);
+                            if (matched) {
+                                cleanup();
+                                resolve(matched);
+                            } else if (this.streamClosed) {
+                                cleanup();
+                                reject(new Error("USB connection closed unexpectedly."));
+                            }
+                        };
+
+                        const cleanup = () => {
+                            if (timerId !== null) {
+                                clearTimeout(timerId);
+                                timerId = null;
+                            }
+                            this.waiters.delete(check);
+                        };
+
+                        this.waiters.add(check);
+                        timerId = setTimeout(() => {
+                            cleanup();
+                            reject(new Error("Timed out waiting for response from ESP32."));
+                        }, timeoutMs);
+                    });
+                }
+
+                /**
+                 * Writes raw bytes to the ESP32 in <= 128-byte chunks with short pauses
+                 * so the ESP32's 256-byte UART RX hardware FIFO/buffer never overflows.
+                 */
+                async writeBytesChunked(bytes) {
+                    if (!this.writer || this.streamClosed) {
+                        throw new Error("ESP32 is not connected.");
+                    }
+                    const CHUNK_SIZE = 128;
+                    for (let offset = 0; offset < bytes.length; offset += CHUNK_SIZE) {
+                        const slice = bytes.subarray(offset, Math.min(offset + CHUNK_SIZE, bytes.length));
+                        await this.writer.write(slice);
+                        if (offset + CHUNK_SIZE < bytes.length) {
+                            await sleep(10);
+                        }
+                    }
+                }
+
+                async writeAscii(str) {
+                    await this.writeBytesChunked(textEncoder.encode(str));
+                }
+
+                /**
+                 * Interrupts any running MicroPython script with Ctrl-C, enters Raw REPL
+                 * with Ctrl-A, and synchronizes using `pass` + Ctrl-D (`OK\x04\x04>`).
+                 */
+                async stopProgramAndEnterRawRepl() {
+                    // Allow brief settle time in case opening the port triggered an auto-reset
+                    await sleep(250);
+
+                    const MAX_ATTEMPTS = 8;
+                    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+                        if (this.streamClosed) {
+                            throw new Error("USB connection lost while connecting.");
+                        }
+
+                        // Send CR + double Ctrl-C to stop any running MicroPython program
+                        await this.writeAscii("\r\x03\x03");
+                        await sleep(150);
+                        await this.writeAscii("\x03");
+                        await sleep(100);
+
+                        this.clearRxBuffer();
+
+                        // Send CR + Ctrl-A to enter MicroPython Raw REPL
+                        await this.writeAscii("\r\x01");
+
+                        try {
+                            await this.waitForRx((buf) => {
+                                const text = latin1Decoder.decode(buf);
+                                const bannerIdx = text.indexOf("raw REPL; CTRL-B to exit");
+                                if (bannerIdx === -1) return false;
+                                const afterBanner = text.slice(bannerIdx);
+                                return afterBanner.indexOf(">") !== -1;
+                            }, 650);
+
+                            // Synchronize Raw REPL cleanly with `pass` + Ctrl-D (never bare Ctrl-D)
+                            this.clearRxBuffer();
+                            await this.writeAscii("pass\x04");
+
+                            await this.waitForRx((buf) => {
+                                const parsed = this._tryParseRawReplFrame(buf);
+                                return parsed !== null;
+                            }, 1500);
+
+                            return;
+                        } catch (_) {
+                            // Board may still be booting or exiting a blocking call; pause and retry
+                            await sleep(250);
+                        }
+                    }
+
+                    throw new Error(
+                        "Could not communicate with MicroPython on this device. Please verify that your ESP32 has MicroPython installed and try reconnecting."
+                    );
+                }
+
+                /**
+                 * Attempts to parse a complete Raw REPL response frame: `OK<stdout>\x04<stderr>\x04>`
+                 */
+                _tryParseRawReplFrame(buf) {
+                    // Locate "OK" (0x4F, 0x4B)
+                    let okIndex = -1;
+                    for (let i = 0; i < buf.length - 1; i++) {
+                        if (buf[i] === 0x4f && buf[i + 1] === 0x4b) {
+                            okIndex = i;
+                            break;
+                        }
+                    }
+                    if (okIndex === -1) return null;
+
+                    // Locate first 0x04 (end of stdout)
+                    let eof1 = -1;
+                    for (let i = okIndex + 2; i < buf.length; i++) {
+                        if (buf[i] === 0x04) {
+                            eof1 = i;
+                            break;
+                        }
+                    }
+                    if (eof1 === -1) return null;
+
+                    // Locate second 0x04 (end of stderr)
+                    let eof2 = -1;
+                    for (let i = eof1 + 1; i < buf.length; i++) {
+                        if (buf[i] === 0x04) {
+                            eof2 = i;
+                            break;
+                        }
+                    }
+                    if (eof2 === -1) return null;
+
+                    // Ensure trailing '>' prompt (0x3E) has arrived
+                    let hasPrompt = false;
+                    for (let i = eof2 + 1; i < buf.length; i++) {
+                        if (buf[i] === 0x3e) {
+                            hasPrompt = true;
+                            break;
+                        }
+                    }
+                    if (!hasPrompt) return null;
+
+                    const stdoutBytes = buf.slice(okIndex + 2, eof1);
+                    const stderrBytes = buf.slice(eof1 + 1, eof2);
+
+                    return {
+                        stdout: textDecoder.decode(stdoutBytes),
+                        stderr: textDecoder.decode(stderrBytes)
+                    };
+                }
+
+                /**
+                 * Executes a MicroPython snippet in Raw REPL and returns { stdout, stderr }.
+                 */
+                async execRaw(code, timeoutMs = 6000) {
+                    this.clearRxBuffer();
+                    const codeBytes = textEncoder.encode(code);
+                    await this.writeBytesChunked(codeBytes);
+                    await this.writeBytesChunked(new Uint8Array([0x04]));
+
+                    const frame = await this.waitForRx((buf) => this._tryParseRawReplFrame(buf), timeoutMs);
+                    if (frame.stderr && frame.stderr.trim().length > 0) {
+                        throw new Error("Device error while accessing files: " + frame.stderr.trim());
+                    }
+                    return frame.stdout;
+                }
+
+                /**
+                 * Reads a UTF-8 text file from the ESP32 root directory using 300-byte Base64 chunks.
+                 * Returns `{ exists: false, content: null }` if the file does not exist.
+                 */
+                async readRootFileText(filePath) {
+                    const pyScript = [
+                        "try:",
+                        "    import binascii as _ba",
+                        "except ImportError:",
+                        "    import ubinascii as _ba",
+                        "try:",
+                        "    _f = open(" + JSON.stringify(filePath) + ", 'rb')",
+                        "except OSError:",
+                        "    print('__MPY_MISSING__')",
+                        "else:",
+                        "    print('__MPY_FOUND__')",
+                        "    while True:",
+                        "        _chunk = _f.read(300)",
+                        "        if not _chunk:",
+                        "            break",
+                        "        print(_ba.b2a_base64(_chunk).decode('ascii').strip())",
+                        "    _f.close()",
+                        "    del _f, _chunk"
+                    ].join("\n");
+
+                    const stdout = await this.execRaw(pyScript, 8000);
+                    const lines = stdout.replace(/\r/g, "").split("\n").map((l) => l.trim()).filter(Boolean);
+
+                    if (lines.includes("__MPY_MISSING__")) {
+                        return { exists: false, content: null };
+                    }
+                    const markerIndex = lines.indexOf("__MPY_FOUND__");
+                    if (markerIndex === -1) {
+                        throw new Error("Unexpected response while reading " + filePath + " from ESP32.");
+                    }
+
+                    const b64Payload = lines.slice(markerIndex + 1).join("");
+                    const rawBytes = base64ToBytes(b64Payload);
+                    const decodedText = textDecoder.decode(rawBytes);
+                    return { exists: true, content: decodedText };
+                }
+
+                /**
+                 * Atomically writes UTF-8 text to `filePath` on the ESP32 root directory:
+                 * 1. Writes Base64-decoded chunks to `<filePath>.tmp`
+                 * 2. Closes the temporary file
+                 * 3. Removes existing `<filePath>` (if any) and renames `<filePath>.tmp` -> `<filePath>`
+                 * 4. Calls `os.sync()` when supported by the VFS
+                 */
+                async writeRootFileText(filePath, contentText) {
+                    const tempPath = filePath + ".tmp";
+                    const allBytes = textEncoder.encode(contentText);
+
+                    // Open temporary file for binary writing
+                    const openScript = [
+                        "try:",
+                        "    import binascii as _ba",
+                        "except ImportError:",
+                        "    import ubinascii as _ba",
+                        "_cfg_out = open(" + JSON.stringify(tempPath) + ", 'wb')"
+                    ].join("\n");
+
+                    await this.execRaw(openScript, 5000);
+
+                    try {
+                        // Stream 300 raw bytes (400 Base64 chars) per Raw REPL command
+                        const RAW_CHUNK = 300;
+                        for (let offset = 0; offset < allBytes.length; offset += RAW_CHUNK) {
+                            const chunk = allBytes.subarray(offset, Math.min(offset + RAW_CHUNK, allBytes.length));
+                            const b64 = bytesToBase64(chunk);
+                            await this.execRaw("_cfg_out.write(_ba.a2b_base64('" + b64 + "'))", 5000);
+                        }
+
+                        // Finalize file replacement safely across both LittleFS and FATfs
+                        const commitScript = [
+                            "try:",
+                            "    import os as _os",
+                            "except ImportError:",
+                            "    import uos as _os",
+                            "_cfg_out.close()",
+                            "del _cfg_out",
+                            "try:",
+                            "    _os.remove(" + JSON.stringify(filePath) + ")",
+                            "except OSError:",
+                            "    pass",
+                            "_os.rename(" + JSON.stringify(tempPath) + ", " + JSON.stringify(filePath) + ")",
+                            "if hasattr(_os, 'sync'):",
+                            "    _os.sync()",
+                            "print('__MPY_SAVED__')"
+                        ].join("\n");
+
+                        const commitOut = await this.execRaw(commitScript, 6000);
+                        if (commitOut.indexOf("__MPY_SAVED__") === -1) {
+                            throw new Error("Could not verify that configuration was written to the device.");
+                        }
+                    } catch (err) {
+                        // Best-effort cleanup of open handle / temp file without touching existing config.json
+                        try {
+                            await this.execRaw(
+                                "try:\n    _cfg_out.close()\nexcept Exception:\n    pass\n" +
+                                "try:\n    import os as _os\n    _os.remove(" + JSON.stringify(tempPath) + ")\nexcept Exception:\n    pass",
+                                2000
+                            );
+                        } catch (_) {
+                            // Ignore cleanup errors
+                        }
+                        throw err;
+                    }
+                }
+
+                /**
+                 * Exits Raw REPL back to Normal REPL (`\x02`) and triggers a true
+                 * MicroPython soft reboot (`\x04`) so `boot.py` and `main.py` execute.
+                 */
+                async softRebootDevice() {
+                    if (!this.writer || this.streamClosed) return;
+                    // Exit Raw REPL to Friendly REPL (`>>>`)
+                    await this.writeBytesChunked(new Uint8Array([0x02]));
+                    await sleep(140);
+                    // Send Ctrl-D in Friendly REPL to trigger `MPY: soft reboot`
+                    await this.writeBytesChunked(new Uint8Array([0x04]));
+                    await sleep(220);
+                }
+
+                /**
+                 * Exits Raw REPL without rebooting (`\x02`).
+                 */
+                async exitRawReplQuietly() {
+                    if (!this.writer || this.streamClosed) return;
+                    try {
+                        await this.writeBytesChunked(new Uint8Array([0x02]));
+                        await sleep(80);
+                    } catch (_) {
+                        // Ignore errors during disconnect
+                    }
+                }
+
+                /**
+                 * Releases reader/writer stream locks and closes the Web Serial port cleanly.
+                 */
+                async closePort() {
+                    this.isClosingIntentionally = true;
+
+                    if (this.writer) {
+                        try {
+                            this.writer.releaseLock();
+                        } catch (_) {}
+                        this.writer = null;
+                    }
+
+                    if (this.reader) {
+                        try {
+                            await this.reader.cancel();
+                        } catch (_) {}
+                        try {
+                            this.reader.releaseLock();
+                        } catch (_) {}
+                        this.reader = null;
+                    }
+
+                    if (this.readLoopPromise) {
+                        try {
+                            await this.readLoopPromise;
+                        } catch (_) {}
+                        this.readLoopPromise = null;
+                    }
+
+                    if (this.port) {
+                        try {
+                            await this.port.close();
+                        } catch (_) {}
+                        this.port = null;
+                    }
+
+                    this.streamClosed = true;
+                }
+            }
+
+            /* ======================================================================
+               Application State & UI Controller
+               ====================================================================== */
+            const appState = {
+                serialClient: null,
+                schema: null,
+                loadedConfig: null,
+                fieldDescriptors: [],
+                isBusy: false
+            };
+
+            /**
+             * Updates the connection pill in the header.
+             */
+            function setConnectionStatus(connected) {
+                if (connected) {
+                    dom.connectionBadge.classList.add("is-connected");
+                    dom.connectionBadgeText.textContent = "ESP32 connected";
+                } else {
+                    dom.connectionBadge.classList.remove("is-connected");
+                    dom.connectionBadgeText.textContent = "Not connected";
+                }
+            }
+
+            /**
+             * Displays or hides the top-level notification banner.
+             */
+            function showBanner(type, message) {
+                dom.globalBanner.className = "banner banner-" + type;
+                dom.globalBannerIcon.innerHTML = BANNER_ICONS[type] || BANNER_ICONS.info;
+                dom.globalBannerMessage.textContent = message;
+            }
+
+            function hideBanner() {
+                dom.globalBanner.className = "banner hidden";
+                dom.globalBannerMessage.textContent = "";
+            }
+
+            /**
+             * Switches between the 3 primary views: 'connect' | 'loading' | 'editor'
+             */
+            function switchView(viewName) {
+                dom.connectView.classList.toggle("hidden", viewName !== "connect");
+                dom.loadingView.classList.toggle("hidden", viewName !== "loading");
+                dom.editorView.classList.toggle("hidden", viewName !== "editor");
+            }
+
+            function setLoadingMessage(title, subtitle) {
+                dom.loadingTitle.textContent = title;
+                dom.loadingSubtitle.textContent = subtitle || "Please keep the USB cable plugged in.";
+            }
+
+            /**
+             * Resolves the primary JSON Schema type for a property definition.
+             */
+            function resolveSchemaPropertyType(propSchema) {
+                if (!propSchema || typeof propSchema !== "object") {
+                    return "string";
+                }
+                if (Array.isArray(propSchema.type)) {
+                    const nonNull = propSchema.type.find((t) => t !== "null");
+                    return nonNull || "string";
+                }
+                if (typeof propSchema.type === "string") {
+                    return propSchema.type;
+                }
+                if (propSchema.default !== undefined && propSchema.default !== null) {
+                    if (typeof propSchema.default === "boolean") return "boolean";
+                    if (typeof propSchema.default === "number") {
+                        return Number.isInteger(propSchema.default) ? "integer" : "number";
+                    }
+                }
+                return "string";
+            }
+
+            /**
+             * Builds the schema-driven editor GUI from `config.schema.json` and `config.json`.
+             */
+            function renderEditorForm(schema, configObj, editorHelperNote) {
+                // 1. Populate top-level schema description (and optional title) above all fields
+                const hasTitle = typeof schema.title === "string" && schema.title.trim().length > 0;
+                const hasDescription = typeof schema.description === "string" && schema.description.trim().length > 0;
+
+                if (hasTitle) {
+                    dom.schemaTitle.textContent = schema.title.trim();
+                    dom.schemaTitle.classList.remove("hidden");
+                } else {
+                    dom.schemaTitle.textContent = "";
+                    dom.schemaTitle.classList.add("hidden");
+                }
+
+                dom.schemaDescription.textContent = hasDescription ? schema.description.trim() : "";
+                dom.schemaIntro.classList.toggle("hidden", !hasTitle && !hasDescription);
+
+                // Optional helper notice (e.g., when config.json did not yet exist on the board)
+                if (editorHelperNote) {
+                    dom.editorNoticeText.textContent = editorHelperNote;
+                    dom.editorNotice.classList.remove("hidden");
+                } else {
+                    dom.editorNoticeText.textContent = "";
+                    dom.editorNotice.classList.add("hidden");
+                }
+
+                // 2. Render each parameter field defined under schema.properties
+                dom.fieldsContainer.innerHTML = "";
+                appState.fieldDescriptors = [];
+
+                const properties = schema.properties || {};
+                const requiredSet = new Set(Array.isArray(schema.required) ? schema.required : []);
+                const keys = Object.keys(properties);
+
+                keys.forEach((key, index) => {
+                    const prop = properties[key] || {};
+                    const propType = resolveSchemaPropertyType(prop);
+                    const isEnum = Array.isArray(prop.enum) && prop.enum.length > 0;
+                    const isRequired = requiredSet.has(key);
+
+                    // Determine initial value: prefer config.json value (preserving 0, 0.0, "", false),
+                    // falling back to default in config.schema.json.
+                    const hasSavedValue =
+                        configObj !== null &&
+                        typeof configObj === "object" &&
+                        Object.prototype.hasOwnProperty.call(configObj, key) &&
+                        configObj[key] !== undefined;
+
+                    const initialValue = hasSavedValue ? configObj[key] : prop.default;
+
+                    const fieldId = "cfg-field-" + index;
+                    const descId = "cfg-desc-" + index;
+                    const errId = "cfg-err-" + index;
+
+                    const groupEl = document.createElement("div");
+                    groupEl.className = "field-group";
+
+                    // Parameter label
+                    const labelEl = document.createElement("label");
+                    labelEl.className = "field-label";
+                    labelEl.setAttribute("for", fieldId);
+                    labelEl.textContent = typeof prop.title === "string" && prop.title.trim()
+                        ? prop.title.trim() + " (" + key + ")"
+                        : key;
+                    groupEl.appendChild(labelEl);
+
+                    // Explanatory description text ABOVE each input/select field
+                    let ariaDescribedBy = errId;
+                    if (typeof prop.description === "string" && prop.description.trim().length > 0) {
+                        const descEl = document.createElement("p");
+                        descEl.className = "field-description";
+                        descEl.id = descId;
+                        descEl.textContent = prop.description.trim();
+                        groupEl.appendChild(descEl);
+                        ariaDescribedBy = descId + " " + errId;
+                    }
+
+                    // Input or Select control
+                    let controlEl;
+                    if (isEnum) {
+                        controlEl = document.createElement("select");
+                        controlEl.className = "form-control";
+
+                        // Match initialValue against enum items; fallback to schema default or first item
+                        let selectedEnumIndex = prop.enum.findIndex((item) => item === initialValue);
+                        if (selectedEnumIndex === -1 && prop.default !== undefined) {
+                            selectedEnumIndex = prop.enum.findIndex((item) => item === prop.default);
+                        }
+                        if (selectedEnumIndex === -1) {
+                            selectedEnumIndex = 0;
+                        }
+
+                        prop.enum.forEach((enumValue, enumIdx) => {
+                            const optionEl = document.createElement("option");
+                            optionEl.value = String(enumValue);
+                            optionEl.dataset.enumIndex = String(enumIdx);
+                            optionEl.textContent = String(enumValue);
+                            if (enumIdx === selectedEnumIndex) {
+                                optionEl.selected = true;
+                            }
+                            controlEl.appendChild(optionEl);
+                        });
+                    } else if (propType === "boolean") {
+                        controlEl = document.createElement("select");
+                        controlEl.className = "form-control";
+                        const boolCurrent = typeof initialValue === "boolean" ? initialValue : Boolean(prop.default);
+
+                        [
+                            { label: "Enabled (true)", val: "true", bool: true },
+                            { label: "Disabled (false)", val: "false", bool: false }
+                        ].forEach((opt) => {
+                            const optionEl = document.createElement("option");
+                            optionEl.value = opt.val;
+                            optionEl.textContent = opt.label;
+                            if (opt.bool === boolCurrent) {
+                                optionEl.selected = true;
+                            }
+                            controlEl.appendChild(optionEl);
+                        });
+                    } else if (propType === "integer") {
+                        controlEl = document.createElement("input");
+                        controlEl.type = "number";
+                        controlEl.step = "1";
+                        controlEl.inputMode = "numeric";
+                        controlEl.className = "form-control";
+                        if (typeof prop.minimum === "number") controlEl.min = String(prop.minimum);
+                        if (typeof prop.maximum === "number") controlEl.max = String(prop.maximum);
+                        controlEl.value = initialValue !== undefined && initialValue !== null ? String(initialValue) : "";
+                    } else if (propType === "number") {
+                        controlEl = document.createElement("input");
+                        controlEl.type = "number";
+                        controlEl.step = "any";
+                        controlEl.inputMode = "decimal";
+                        controlEl.className = "form-control";
+                        if (typeof prop.minimum === "number") controlEl.min = String(prop.minimum);
+                        if (typeof prop.maximum === "number") controlEl.max = String(prop.maximum);
+                        controlEl.value = initialValue !== undefined && initialValue !== null ? String(initialValue) : "";
+                    } else {
+                        // Default to string text input
+                        controlEl = document.createElement("input");
+                        controlEl.type = "text";
+                        controlEl.autocomplete = "off";
+                        controlEl.spellcheck = false;
+                        controlEl.className = "form-control";
+                        if (typeof prop.minLength === "number") controlEl.minLength = prop.minLength;
+                        if (typeof prop.maxLength === "number") controlEl.maxLength = prop.maxLength;
+                        controlEl.value = initialValue !== undefined && initialValue !== null ? String(initialValue) : "";
+                    }
+
+                    controlEl.id = fieldId;
+                    controlEl.name = key;
+                    controlEl.setAttribute("aria-describedby", ariaDescribedBy);
+
+                    const errorEl = document.createElement("div");
+                    errorEl.id = errId;
+                    errorEl.className = "field-error hidden";
+                    errorEl.setAttribute("role", "alert");
+
+                    // Clear inline validation error immediately when user edits field
+                    const clearError = () => {
+                        controlEl.classList.remove("is-invalid");
+                        errorEl.textContent = "";
+                        errorEl.classList.add("hidden");
+                    };
+                    controlEl.addEventListener("input", clearError);
+                    controlEl.addEventListener("change", clearError);
+
+                    groupEl.appendChild(controlEl);
+                    groupEl.appendChild(errorEl);
+                    dom.fieldsContainer.appendChild(groupEl);
+
+                    appState.fieldDescriptors.push({
+                        key,
+                        prop,
+                        propType,
+                        isEnum,
+                        isRequired,
+                        controlEl,
+                        errorEl
+                    });
+                });
+            }
+
+            /**
+             * Validates all fields in the editor and returns `{ valid, updatedConfig }`.
+             */
+            function validateAndCollectConfig() {
+                const schema = appState.schema || {};
+                const allowAdditional = schema.additionalProperties !== false;
+
+                // Preserve unknown keys only if schema allows additionalProperties
+                const updatedConfig =
+                    allowAdditional && appState.loadedConfig && typeof appState.loadedConfig === "object"
+                        ? Object.assign({}, appState.loadedConfig)
+                        : {};
+
+                let firstInvalidControl = null;
+                let allValid = true;
+
+                const setFieldInvalid = (descriptor, message) => {
+                    descriptor.controlEl.classList.add("is-invalid");
+                    descriptor.errorEl.textContent = message;
+                    descriptor.errorEl.classList.remove("hidden");
+                    if (!firstInvalidControl) {
+                        firstInvalidControl = descriptor.controlEl;
+                    }
+                    allValid = false;
+                };
+
+                for (const desc of appState.fieldDescriptors) {
+                    const { key, prop, propType, isEnum, isRequired, controlEl } = desc;
+
+                    // Reset previous error state
+                    controlEl.classList.remove("is-invalid");
+                    desc.errorEl.textContent = "";
+                    desc.errorEl.classList.add("hidden");
+
+                    if (isEnum) {
+                        const selectedOpt = controlEl.options[controlEl.selectedIndex];
+                        if (!selectedOpt) {
+                            setFieldInvalid(desc, "Please choose one of the available options.");
+                            continue;
+                        }
+                        const enumIndex = Number(selectedOpt.dataset.enumIndex);
+                        updatedConfig[key] = prop.enum[enumIndex];
+                        continue;
+                    }
+
+                    if (propType === "boolean") {
+                        updatedConfig[key] = controlEl.value === "true";
+                        continue;
+                    }
+
+                    if (propType === "integer" || propType === "number") {
+                        if (controlEl.validity && controlEl.validity.badInput) {
+                            setFieldInvalid(
+                                desc,
+                                propType === "integer"
+                                    ? "Please enter a valid whole number."
+                                    : "Please enter a valid number."
+                            );
+                            continue;
+                        }
+
+                        const rawTrimmed = controlEl.value.trim();
+                        if (rawTrimmed === "") {
+                            if (!isRequired && prop.default === undefined) {
+                                delete updatedConfig[key];
+                                continue;
+                            }
+                            setFieldInvalid(
+                                desc,
+                                propType === "integer"
+                                    ? "Please enter a whole number for this setting."
+                                    : "Please enter a number for this setting."
+                            );
+                            continue;
+                        }
+
+                        const numericVal = Number(rawTrimmed);
+                        if (!Number.isFinite(numericVal)) {
+                            setFieldInvalid(desc, "Please enter a valid number.");
+                            continue;
+                        }
+
+                        if (propType === "integer" && !Number.isInteger(numericVal)) {
+                            setFieldInvalid(desc, "Please enter a whole number without decimal places.");
+                            continue;
+                        }
+
+                        if (typeof prop.minimum === "number" && numericVal < prop.minimum) {
+                            setFieldInvalid(desc, "Value must be at least " + prop.minimum + ".");
+                            continue;
+                        }
+                        if (typeof prop.exclusiveMinimum === "number" && numericVal <= prop.exclusiveMinimum) {
+                            setFieldInvalid(desc, "Value must be greater than " + prop.exclusiveMinimum + ".");
+                            continue;
+                        }
+                        if (typeof prop.maximum === "number" && numericVal > prop.maximum) {
+                            setFieldInvalid(desc, "Value must be at most " + prop.maximum + ".");
+                            continue;
+                        }
+                        if (typeof prop.exclusiveMaximum === "number" && numericVal >= prop.exclusiveMaximum) {
+                            setFieldInvalid(desc, "Value must be less than " + prop.exclusiveMaximum + ".");
+                            continue;
+                        }
+
+                        updatedConfig[key] = numericVal;
+                        continue;
+                    }
+
+                    // String validation (empty string "" is valid unless minLength > 0)
+                    const strVal = controlEl.value;
+                    if (typeof prop.minLength === "number" && strVal.length < prop.minLength) {
+                        setFieldInvalid(
+                            desc,
+                            prop.minLength === 1
+                                ? "This field cannot be empty."
+                                : "Please enter at least " + prop.minLength + " characters."
+                        );
+                        continue;
+                    }
+                    if (typeof prop.maxLength === "number" && strVal.length > prop.maxLength) {
+                        setFieldInvalid(desc, "Please enter no more than " + prop.maxLength + " characters.");
+                        continue;
+                    }
+                    if (typeof prop.pattern === "string") {
+                        try {
+                            const regex = new RegExp(prop.pattern);
+                            if (!regex.test(strVal)) {
+                                setFieldInvalid(desc, "The value entered does not match the expected format.");
+                                continue;
+                            }
+                        } catch (_) {
+                            // Ignore malformed regex in schema
+                        }
+                    }
+
+                    updatedConfig[key] = strVal;
+                }
+
+                if (!allValid && firstInvalidControl) {
+                    firstInvalidControl.focus();
+                }
+
+                return { valid: allValid, updatedConfig };
+            }
+
+            /**
+             * Resets UI and state back to the initial "Connect ESP32" view.
+             */
+            function returnToDisconnectedState() {
+                appState.schema = null;
+                appState.loadedConfig = null;
+                appState.fieldDescriptors = [];
+                appState.isBusy = false;
+                dom.fieldsContainer.innerHTML = "";
+                dom.connectBtn.disabled = !("serial" in navigator);
+                dom.saveBtn.disabled = false;
+                dom.cancelBtn.disabled = false;
+                setConnectionStatus(false);
+                switchView("connect");
+            }
+
+            /**
+             * Handles unexpected physical USB disconnection mid-session.
+             */
+            async function handleUnexpectedDisconnect() {
+                if (!appState.serialClient) return;
+                const client = appState.serialClient;
+                appState.serialClient = null;
+                await client.closePort();
+                returnToDisconnectedState();
+                showBanner(
+                    "warning",
+                    "The ESP32 was disconnected before any changes were saved. Reconnect the USB cable and click Connect ESP32 to try again."
+                );
+            }
+
+            /* ======================================================================
+               Workflow Action 1: Connect ESP32 & Read Configuration Files
+               ====================================================================== */
+            async function handleConnectClick() {
+                if (appState.isBusy) return;
+
+                if (!("serial" in navigator)) {
+                    showBanner(
+                        "warning",
+                        "Your browser does not support USB serial connections. Please open this page in Google Chrome or Microsoft Edge on a computer."
+                    );
+                    return;
+                }
+
+                hideBanner();
+
+                let selectedPort;
+                try {
+                    selectedPort = await navigator.serial.requestPort();
+                } catch (err) {
+                    // User closed the browser port picker without choosing a port -> return quietly
+                    if (err && err.name === "NotFoundError") {
+                        return;
+                    }
+                    if (err && err.name === "SecurityError") {
+                        showBanner(
+                            "error",
+                            "USB access is restricted inside this embedded view. Please open this page directly in a Google Chrome or Microsoft Edge tab."
+                        );
+                        return;
+                    }
+                    showBanner("error", "Could not select the USB device. Please try again.");
+                    return;
+                }
+
+                appState.isBusy = true;
+                dom.connectBtn.disabled = true;
+                setLoadingMessage("Connecting to ESP32...", "Opening USB connection to your device.");
+                switchView("loading");
+
+                const client = new MicroPythonSerialClient(() => {
+                    handleUnexpectedDisconnect();
+                });
+                appState.serialClient = client;
+
+                try {
+                    try {
+                        await client.openPort(selectedPort);
+                    } catch (_) {
+                        throw new Error(
+                            "Could not open the USB connection. Please make sure no other program or browser tab is currently connected to the ESP32, then try again."
+                        );
+                    }
+
+                    setConnectionStatus(true);
+                    setLoadingMessage("Preparing device...", "Pausing the program on your ESP32 to read its settings.");
+
+                    // Stop running MicroPython program and enter synchronized Raw REPL
+                    await client.stopProgramAndEnterRawRepl();
+
+                    setLoadingMessage("Reading configuration...", "Loading settings from your ESP32 board.");
+
+                    // 1. Read required /config.schema.json from root directory
+                    const schemaResult = await client.readRootFileText("/config.schema.json");
+                    if (!schemaResult.exists || !schemaResult.content) {
+                        throw new Error(
+                            "This ESP32 board does not have a configuration description file (config.schema.json) in its root folder."
+                        );
+                    }
+
+                    let parsedSchema;
+                    try {
+                        parsedSchema = JSON.parse(schemaResult.content);
+                    } catch (_) {
+                        throw new Error(
+                            "The configuration description file (config.schema.json) on this ESP32 is not valid JSON and could not be read."
+                        );
+                    }
+
+                    if (
+                        !parsedSchema ||
+                        typeof parsedSchema !== "object" ||
+                        Array.isArray(parsedSchema) ||
+                        !parsedSchema.properties ||
+                        typeof parsedSchema.properties !== "object" ||
+                        Array.isArray(parsedSchema.properties)
+                    ) {
+                        throw new Error(
+                            "The configuration description file (config.schema.json) on this ESP32 does not contain valid setting definitions."
+                        );
+                    }
+
+                    // 2. Read optional /config.json from root directory
+                    const configResult = await client.readRootFileText("/config.json");
+                    let parsedConfig = null;
+                    let editorHelperNote = "";
+
+                    if (!configResult.exists) {
+                        editorHelperNote =
+                            "No saved configuration file was found on this device yet. Default values are shown below—click Save to store them on your ESP32.";
+                    } else {
+                        try {
+                            const candidate = JSON.parse(configResult.content);
+                            if (candidate && typeof candidate === "object" && !Array.isArray(candidate)) {
+                                parsedConfig = candidate;
+                            } else {
+                                editorHelperNote =
+                                    "The existing configuration file on this device had an unexpected format, so default values have been loaded. Click Save to update the device.";
+                            }
+                        } catch (_) {
+                            editorHelperNote =
+                                "The existing configuration file on this device could not be read cleanly, so default values have been loaded. Click Save to restore a valid configuration.";
+                        }
+                    }
+
+                    appState.schema = parsedSchema;
+                    appState.loadedConfig = parsedConfig;
+
+                    renderEditorForm(parsedSchema, parsedConfig, editorHelperNote);
+                    appState.isBusy = false;
+                    switchView("editor");
+                } catch (err) {
+                    appState.serialClient = null;
+                    await client.exitRawReplQuietly();
+                    await client.closePort();
+                    returnToDisconnectedState();
+                    showBanner(
+                        "error",
+                        err && err.message
+                            ? err.message
+                            : "Unable to read configuration from the ESP32. Please reconnect the USB cable and try again."
+                    );
+                }
+            }
+
+            /* ======================================================================
+               Workflow Action 2: Save Updated config.json, Soft Boot & Disconnect
+               ====================================================================== */
+            async function handleSaveSubmit(event) {
+                event.preventDefault();
+                if (appState.isBusy || !appState.serialClient) return;
+
+                hideBanner();
+
+                const { valid, updatedConfig } = validateAndCollectConfig();
+                if (!valid) {
+                    showBanner("error", "Please review the highlighted fields below before saving.");
+                    return;
+                }
+
+                appState.isBusy = true;
+                dom.saveBtn.disabled = true;
+                dom.cancelBtn.disabled = true;
+
+                setLoadingMessage("Saving configuration...", "Writing updated settings to your ESP32 board.");
+                switchView("loading");
+
+                const client = appState.serialClient;
+                const formattedJson = JSON.stringify(updatedConfig, null, 4) + "\n";
+
+                try {
+                    // 1. Write /config.json on ESP32 root directory replacing any existing file
+                    await client.writeRootFileText("/config.json", formattedJson);
+
+                    // 2. Execute a MicroPython soft boot so the device restarts with new settings
+                    setLoadingMessage("Restarting ESP32...", "Applying your new settings and disconnecting safely.");
+                    await client.softRebootDevice();
+
+                    // 3. Disconnect the ESP32 and return to "Connect ESP32" state
+                    appState.serialClient = null;
+                    await client.closePort();
+                    returnToDisconnectedState();
+
+                    showBanner(
+                        "success",
+                        "Settings saved! Your ESP32 has restarted with the updated configuration and been safely disconnected."
+                    );
+                } catch (err) {
+                    // If the USB connection is still alive, return to the editor so user input isn't lost
+                    if (client.isConnected) {
+                        appState.isBusy = false;
+                        dom.saveBtn.disabled = false;
+                        dom.cancelBtn.disabled = false;
+                        switchView("editor");
+                        showBanner(
+                            "error",
+                            err && err.message
+                                ? err.message
+                                : "Could not save settings to the ESP32. Please check the USB cable and try again."
+                        );
+                    } else {
+                        appState.serialClient = null;
+                        await client.closePort();
+                        returnToDisconnectedState();
+                        showBanner(
+                            "error",
+                            "The USB connection was lost while saving settings. Please reconnect your ESP32 and try again."
+                        );
+                    }
+                }
+            }
+
+            /* ======================================================================
+               Workflow Action 3: Cancel Without Saving & Disconnect
+               ====================================================================== */
+            async function handleCancelClick() {
+                if (appState.isBusy) return;
+                appState.isBusy = true;
+                hideBanner();
+
+                const client = appState.serialClient;
+                appState.serialClient = null;
+
+                if (client) {
+                    setLoadingMessage("Disconnecting...", "Closing connection without changing settings.");
+                    switchView("loading");
+                    await client.exitRawReplQuietly();
+                    await client.closePort();
+                }
+
+                returnToDisconnectedState();
+            }
+
+            /* ======================================================================
+               Initialization & Event Wiring
+               ====================================================================== */
+            function init() {
+                if (!("serial" in navigator)) {
+                    dom.connectBtn.disabled = true;
+                    showBanner(
+                        "warning",
+                        "To connect to your ESP32 over USB, please open this page in Google Chrome or Microsoft Edge on a desktop or laptop computer."
+                    );
+                } else {
+                    // Listen for physical USB unplug events
+                    navigator.serial.addEventListener("disconnect", (event) => {
+                        if (appState.serialClient && appState.serialClient.port === event.target) {
+                            handleUnexpectedDisconnect();
+                        }
+                    });
+                }
+
+                dom.connectBtn.addEventListener("click", handleConnectClick);
+                dom.configForm.addEventListener("submit", handleSaveSubmit);
+                dom.cancelBtn.addEventListener("click", handleCancelClick);
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>
